@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="합과 차 탐구" />
+  <title>합과 차 탐구 — 초록 육각형과 노랑 삼각형</title>
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconIcon" rel="icon" type="image/png" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #fbf8f1;
+      --card-white: #ffffff;
+      --ink-main: #1e293b;
+      --ink-muted: #64748b;
+      --hex-green: #22c55e;
+      --hex-green-dark: #15803d;
+      --hex-green-light: #86efac;
+      --tri-yellow: #facc15;
+      --tri-yellow-dark: #ca8a04;
+      --accent-blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Fredoka', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(34, 197, 94, 0.08) 0%, transparent 34%),
+        radial-gradient(circle at 88% 82%, rgba(250, 204, 21, 0.13) 0%, transparent 38%),
+        linear-gradient(to bottom, #fdfbf6, #f6f1e4);
+      color: var(--ink-main);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .num-font {
+      font-family: 'Fredoka', 'Noto Sans KR', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tactile manipulative feel */
+    .piece-shadow {
+      filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.13));
+    }
+
+    .piece-hover {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    }
+
+    .piece-hover:hover {
+      transform: translateY(-4px) scale(1.02);
+      filter: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.18));
+    }
+
+    @keyframes gentlePop {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      65% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: gentlePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Smooth transitions for combining pieces in Step 3 & 4 */
+    .combine-group {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    /* Click-triggered SVG transitions & animations for Rice Bowl Analogy Cards (① 얹기 & ② 빼기) */
+    @keyframes addSpoonSwing {
+      0%   { transform: translate(14px, -7px) rotate(0deg); }
+      28%  { transform: translate(-15px, -1px) rotate(-6deg); }
+      44%  { transform: translate(-15px, -1px) rotate(-6deg); }
+      68%  { transform: translate(-22px, 5px) rotate(-32deg); }
+      100% { transform: translate(12px, -9px) rotate(8deg); }
+    }
+    @keyframes addSpoonRicePhase {
+      0%, 66% { opacity: 1; transform: scale(1); }
+      74%, 100% { opacity: 0; transform: scale(0.2); }
+    }
+    @keyframes addBowlHollowPhase {
+      0%, 68% { opacity: 1; transform: scaleY(1); }
+      76%, 100% { opacity: 0; transform: scaleY(0.8); }
+    }
+    @keyframes addBowlHeapedPhase {
+      0%, 68% { opacity: 0; transform: scaleY(0.65); }
+      78%, 100% { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes subSpoonScoopOut {
+      0%   { transform: translate(-22px, 4px) rotate(-20deg); }
+      35%  { transform: translate(-24px, 7px) rotate(-26deg); }
+      100% { transform: translate(14px, -7px) rotate(6deg); }
+    }
+
+    .spoon-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: translate(14px, -7px) rotate(0deg);
+    }
+    .spoon-group.added {
+      transform: translate(12px, -9px) rotate(8deg);
+    }
+    .spoon-group.play-add {
+      animation: addSpoonSwing 3.2s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+    }
+    .c1-spoon-rice.play-add {
+      animation: addSpoonRicePhase 3.2s ease 1 forwards;
+    }
+    .c1-bowl-hollow.play-add {
+      animation: addBowlHollowPhase 3.2s ease 1 forwards;
+    }
+    .c1-bowl-heaped.play-add {
+      animation: addBowlHeapedPhase 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1 forwards;
+    }
+    .spoon-group-sub {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: translate(-22px, 4px) rotate(-20deg);
+    }
+    .spoon-group-sub.scooped {
+      transform: translate(14px, -7px) rotate(6deg);
+    }
+    .spoon-group-sub.play-sub {
+      animation: subSpoonScoopOut 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+    }
+
+    /* Step 3: Flying Yellow Triangle Animation into the Notched Hexagon Wedge */
+    @keyframes flyTriangleIntoWedge {
+      0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1);
+      }
+      42% {
+        transform: translate(calc(var(--fly-dx, 195px) * 0.52), calc(var(--fly-dy, -22px) - 46px)) rotate(90deg) scale(1.08);
+      }
+      84% {
+        transform: translate(var(--fly-dx, 195px), calc(var(--fly-dy, -22px) - 6px)) rotate(180deg) scale(1.02);
+      }
+      100% {
+        transform: translate(var(--fly-dx, 195px), var(--fly-dy, -22px)) rotate(180deg) scale(1);
+      }
+    }
+
+    .fly-tri-piece {
+      position: relative;
+      z-index: 20;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .fly-tri-piece.play-fly {
+      animation: flyTriangleIntoWedge 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+    }
+
+    .rice-layer {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Custom subtle scrollbar if needed on compact screens */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2.5 sm:p-4 lg:p-5">
+  <!-- Main Container optimized for iPad mini 6 & LG StanbyME landscape -->
+  <div class="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-2.5 sm:gap-3.5">
+
+    <!-- TOP BAR: Title, Stepper Pills, Sound Toggle, Reset/Random -->
+    <header class="bg-white/95 backdrop-blur border border-amber-200/80 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand / Greeting -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg viewBox="0 0 48 48" class="w-7 h-7">
+            <polygon points="24,5 41,14.5 41,33.5 24,43 7,33.5 7,14.5" fill="currentColor" opacity="0.95" />
+            <polygon points="24,14 33,30 15,30" fill="#fde047" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-800">합과 차 탐구</h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              초등 1학년 · 합과 차 탐구
+            </span>
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-500 font-medium">
+            초록 육각형(큰 조각)과 노랑 삼각형(차이 조각)으로 알아보는 합차 놀이
+          </p>
+        </div>
+      </div>
+
+      <!-- Step Indicator Pills (1 ~ 4) -->
+      <nav aria-label="합차 단계" class="flex items-center gap-1 sm:gap-1.5 bg-amber-50/90 p-1 rounded-2xl border border-amber-200/70">
+        <button id="pill-1" onclick="goToStep(1)" class="step-pill flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="px-1.5 h-5 rounded-full flex items-center justify-center text-xs num-font bg-white/80">1·2</span>
+          <span>합과 차</span>
+        </button>
+        <button id="pill-3" onclick="goToStep(3)" class="step-pill flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs num-font bg-white/80">3</span>
+          <span>합치기</span>
+        </button>
+        <button id="pill-4" onclick="goToStep(4)" class="step-pill flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs num-font bg-white/80">4</span>
+          <span>나누기·확인</span>
+        </button>
+      </nav>
+
+      <!-- Utility Controls: Sound Toggle, Random Problem, Reset -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          id="soundToggleBtn"
+          onclick="toggleSound()"
+          aria-label="소리 켜기/끄기"
+          class="min-h-[42px] px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">소리 켜짐</span>
+        </button>
+
+        <button
+          onclick="generateRandomProblem()"
+          class="min-h-[42px] px-3 sm:px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span>🎲</span>
+          <span>랜덤 문제</span>
+        </button>
+
+        <button
+          onclick="resetAll()"
+          class="min-h-[42px] px-3 py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-600 font-bold text-xs sm:text-sm flex items-center gap-1 transition cursor-pointer"
+        >
+          <span>↺</span>
+          <span class="hidden md:inline">처음부터</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TOP CONTROL BAR: 합과 차 정하기 (Moved to Top) -->
+    <section aria-label="합과 차 정하기" class="bg-white rounded-2xl sm:rounded-3xl border border-amber-200/80 shadow-sm px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-1.5">
+            <span>✏️</span>
+            <span>합과 차 정하기</span>
+          </h3>
+          <span class="text-xs font-bold text-slate-400">직접 입력 또는 선택</span>
+        </div>
+
+        <!-- Presets -->
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setProblem(20, 10)" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer" data-sum="20" data-diff="10">
+            합 20 · 차 10 (기본)
+          </button>
+          <button onclick="setProblem(18, 6)" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer" data-sum="18" data-diff="6">
+            합 18 · 차 6
+          </button>
+          <button onclick="setProblem(16, 4)" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer" data-sum="16" data-diff="4">
+            합 16 · 차 4
+          </button>
+          <button onclick="setProblem(15, 5)" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer" data-sum="15" data-diff="5">
+            합 15 · 차 5 (홀수+홀수)
+          </button>
+          <button onclick="setProblem(14, 5)" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer" data-sum="14" data-diff="5">
+            합 14 · 차 5 (나누기 주의)
+          </button>
+        </div>
+      </div>
+
+      <!-- Number Inputs for 합 & 차 + Friendly Parity Notice -->
+      <div class="flex flex-col gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="bg-emerald-50/70 border border-emerald-200 rounded-2xl px-4 py-2 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-800 shrink-0">합 (육각형 + 삼각형)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustValue('sum', -1)" class="w-8 h-8 rounded-xl bg-white border border-emerald-200 font-black text-emerald-700 hover:bg-emerald-100 active:scale-95 cursor-pointer">-</button>
+              <input
+                id="sumInput"
+                type="number"
+                min="1"
+                max="99"
+                value="20"
+                onchange="onCustomInputChange()"
+                class="w-12 text-center num-font text-lg sm:text-xl font-black text-slate-800 bg-transparent focus:outline-none"
+              />
+              <button type="button" onclick="adjustValue('sum', 1)" class="w-8 h-8 rounded-xl bg-white border border-emerald-200 font-black text-emerald-700 hover:bg-emerald-100 active:scale-95 cursor-pointer">+</button>
+            </div>
+          </label>
+
+          <label class="bg-amber-50/80 border border-amber-200 rounded-2xl px-4 py-2 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-800 shrink-0">차 (육각형 - 삼각형)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustValue('diff', -1)" class="w-8 h-8 rounded-xl bg-white border border-amber-200 font-black text-amber-700 hover:bg-amber-100 active:scale-95 cursor-pointer">-</button>
+              <input
+                id="diffInput"
+                type="number"
+                min="0"
+                max="98"
+                value="10"
+                onchange="onCustomInputChange()"
+                class="w-12 text-center num-font text-lg sm:text-xl font-black text-slate-800 bg-transparent focus:outline-none"
+              />
+              <button type="button" onclick="adjustValue('diff', 1)" class="w-8 h-8 rounded-xl bg-white border border-amber-200 font-black text-amber-700 hover:bg-amber-100 active:scale-95 cursor-pointer">+</button>
+            </div>
+          </label>
+        </div>
+
+        <!-- Friendly Guidance Banner (Full-width horizontal pill) -->
+        <div id="parityNotice" class="rounded-2xl px-4 py-2 text-xs sm:text-[13px] font-bold leading-snug border">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE: Full-Width Visual Stage + Bottom Answer Summary -->
+    <main class="flex-1 flex flex-col gap-3 sm:gap-3.5 min-h-0">
+
+      <!-- INTERACTIVE VISUAL STAGE -->
+      <section class="bg-white rounded-3xl border border-amber-200/80 shadow-sm p-4 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden">
+        <!-- Subtle decorative board header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="stepBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-100 text-emerald-800">
+              1단계 · 합
+            </span>
+            <h2 id="stageTitle" class="text-base sm:text-xl font-black text-slate-800">
+              육각형 + 삼각형 = 합 알아보기
+            </h2>
+          </div>
+
+          <!-- Legend Chips -->
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+            <span class="inline-flex items-center gap-1.5 bg-green-50 border border-green-200 px-2.5 py-1 rounded-full">
+              <span class="w-3 h-3 rounded-sm bg-green-500 inline-block"></span>
+              초록 육각형(밥공기)
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-yellow-50 border border-yellow-300 px-2.5 py-1 rounded-full">
+              <span class="w-3 h-3 rounded-sm bg-yellow-400 inline-block"></span>
+              노랑 삼각형(한 숟가락)
+            </span>
+            <button
+              type="button"
+              id="analogyToggleBtn"
+              onclick="toggleAnalogyBanner()"
+              class="inline-flex items-center gap-1 bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-900 px-2.5 py-1 rounded-full transition cursor-pointer"
+            >
+              <span>🍚</span>
+              <span>밥공기 그림 보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rice Bowl & Spoonful Analogy Illustration Banner -->
+        <div id="riceBowlAnalogyBox" class="mt-2.5 bg-gradient-to-r from-orange-50 via-amber-50/90 to-yellow-50 border border-orange-200/90 rounded-2xl p-3 sm:p-3.5 flex flex-col gap-2.5 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-200/80 text-orange-950">
+                🍚 밥공기 &amp; 한 숟가락 스토리
+              </span>
+              <span id="riceAnalogyText" class="text-xs sm:text-[13px] font-bold text-slate-700">
+                <!-- Dynamically updated with current step caption -->
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onclick="toggleAnalogyBanner()"
+              aria-label="밥공기 그림 접기"
+              class="text-[11px] font-bold text-orange-700 hover:text-orange-900 bg-white/90 hover:bg-white border border-orange-200 px-2.5 py-1 rounded-xl shrink-0 transition cursor-pointer"
+            >
+              접기
+            </button>
+          </div>
+
+          <!-- Spacious 4-Card Visual Story Flow (Rendered dynamically by updateAnalogyBanner) -->
+          <div id="riceBowlStoryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5">
+            <!-- Populated cleanly with clear large illustrations & labels -->
+          </div>
+        </div>
+
+        <!-- Compact Step 1 & Step 2 Reference Bar (Shown in Steps 3 & 4 when Rice Bowl Banner folds) -->
+        <div id="step12CompactRef" class="hidden mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-pop">
+          <!-- Populated dynamically in Steps 3 & 4 -->
+        </div>
+
+        <!-- Central Interactive Manipulative Canvas Area -->
+        <div id="manipulativeStage" class="flex-1 flex flex-col items-center justify-center py-3 sm:py-4 min-h-[270px] sm:min-h-[310px]">
+          <!-- Dynamically rendered by JS per step -->
+        </div>
+
+        <!-- Bottom Explanation & Step Navigation Bar -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div id="stepHintBox" class="flex-1 bg-amber-50/90 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+            <!-- Dynamic explanation -->
+          </div>
+
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            <button
+              id="prevStepBtn"
+              onclick="prevStep()"
+              class="min-h-[46px] px-4 py-2 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-35 disabled:pointer-events-none active:scale-95 text-slate-700 font-extrabold text-sm flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>←</span>
+              <span>이전 단계</span>
+            </button>
+
+            <button
+              id="nextStepBtn"
+              onclick="nextStep()"
+              class="min-h-[46px] px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-white font-extrabold text-sm shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span id="nextStepLabel">다음 단계</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM SUMMARY & ANSWER REVEAL CARD -->
+      <section aria-label="조각 값 요약" class="bg-white rounded-3xl border border-amber-200/80 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-3">
+            <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-1.5">
+              <span>🔍</span>
+              <span>조각 값 요약</span>
+            </h3>
+            <button
+              id="answerToggleBtn"
+              onclick="toggleAnswerReveal()"
+              class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+            >
+              정답 보기
+            </button>
+          </div>
+
+          <!-- Live Verification Box -->
+          <div id="checkBox" class="rounded-2xl bg-slate-50 border border-slate-200/90 px-3.5 py-2 text-xs sm:text-sm text-slate-600 font-semibold">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Two Value Cards: Hexagon (Large) & Triangle (Diff) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <div class="rounded-2xl bg-green-50/80 border border-green-200 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-green-800">초록 육각형 (큰 수)</div>
+              <div class="text-[11px] sm:text-xs text-green-700/80 font-medium">(합 + 차) ÷ 2</div>
+            </div>
+            <div id="summaryHexValue" class="num-font text-2xl sm:text-3xl font-black text-green-700 shrink-0">
+              ?
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-yellow-50/90 border border-yellow-300 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-yellow-800">노랑 삼각형 (차이)</div>
+              <div class="text-[11px] sm:text-xs text-yellow-800/80 font-medium">합 - 육각형</div>
+            </div>
+            <div id="summaryTriValue" class="num-font text-2xl sm:text-3xl font-black text-yellow-700 shrink-0">
+              ?
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * State Management for Yohan's Sum & Difference Manipulative
+     */
+    const state = {
+      sum: 20,          // 합 (Hexagon + Triangle)
+      diff: 10,         // 차 (Hexagon - Triangle)
+      step: 1,          // 1: 합, 2: 차, 3: 합치기, 4: 나누기·확인
+      combinePhase: 0,  // Step 3 phase: 0 = separate, 1 = triangle flew into notch, 2 = phase 1 + 2 green hexagons shown together below
+      step4HexRevealed: false, // Step 4 Button 1: reveals Green Hexagon value
+      step4TriRevealed: false, // Step 4 Button 2: reveals Yellow Triangle value
+      combined: false,  // Step 3 visual toggle (separate vs combined)
+      splitDone: false, // Step 4 visual toggle (2 hexagons vs divided 1 hexagon + triangle)
+      showAnswer: false,// Reveal answers button state
+      showAnalogy: true,// Rice bowl & spoonful illustration banner state
+      card1Added: false,// Whether Yohan clicked Card 1 to pour the spoonful
+      card2Subbed: false,// Whether Yohan clicked Card 2 to scoop out the spoonful
+      card3Combined: false,// Whether Yohan clicked Card 3 to merge the added & subtracted bowls
+      soundEnabled: true
+    };
+
+    /**
+     * Gentle Web Audio Synthesizer for Tactile Clicks & Rich Playful Sound Effects
+     */
+    let audioCtx = null;
+    function playChime(type = 'pop') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+
+        const playNote = (freq, startOffset, duration, wave = 'sine', peakGain = 0.09, endFreq = null) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + duration);
+          }
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (type === 'pop') {
+          // Crisp wooden manipulative block tap
+          playNote(520, 0, 0.08, 'sine', 0.08, 740);
+        } else if (type === 'hexTap') {
+          // Deep warm marimba-like wooden tone when tapping the Green Hexagon
+          playNote(392.0, 0, 0.14, 'triangle', 0.1, 385);
+          playNote(587.33, 0.02, 0.1, 'sine', 0.06);
+        } else if (type === 'triTap') {
+          // Bright crisp bell chime when tapping the Yellow Triangle
+          playNote(880.0, 0, 0.16, 'sine', 0.09);
+          playNote(1318.5, 0.03, 0.14, 'triangle', 0.05);
+        } else if (type === 'numUp') {
+          // Cheerful rising blip when increasing numbers (+)
+          playNote(523.25, 0, 0.07, 'sine', 0.08, 659.25);
+        } else if (type === 'numDown') {
+          // Gentle descending blip when decreasing numbers (-)
+          playNote(587.33, 0, 0.07, 'sine', 0.08, 440.0);
+        } else if (type === 'preset') {
+          // Quick double chime when selecting a preset problem
+          playNote(587.33, 0, 0.08, 'triangle', 0.08);
+          playNote(783.99, 0.07, 0.14, 'sine', 0.09);
+        } else if (type === 'step') {
+          // Friendly two-note page turn
+          playNote(440, 0, 0.1, 'triangle', 0.08, 523.25);
+          playNote(587.33, 0.07, 0.13, 'sine', 0.08);
+        } else if (type === 'spoonAdd') {
+          // Gentle pour + soft rising sparkle when adding a spoonful of rice
+          playNote(360, 0, 0.22, 'sine', 0.06, 480);
+          playNote(523.25, 0.22, 0.14, 'triangle', 0.08);
+          playNote(659.25, 0.34, 0.16, 'sine', 0.09);
+          playNote(783.99, 0.46, 0.24, 'sine', 0.09);
+        } else if (type === 'spoonSub') {
+          // Playful scoop-up swoosh when taking a spoonful out
+          playNote(620, 0, 0.14, 'triangle', 0.08, 420);
+          playNote(480, 0.13, 0.18, 'sine', 0.08, 660);
+        } else if (type === 'flySnap') {
+          // Parabolic flight whoosh + satisfying puzzle lock-in ding (Step 3 Phase 1)
+          playNote(300, 0, 0.45, 'sine', 0.06, 780);
+          playNote(587.33, 0.42, 0.14, 'triangle', 0.09);
+          playNote(880, 0.54, 0.28, 'sine', 0.1);
+        } else if (type === 'combine') {
+          // Warm harmonic chord merge (Card 3 & Step 3 Phase 2)
+          playNote(440, 0, 0.14, 'triangle', 0.08);
+          playNote(554.37, 0.1, 0.16, 'triangle', 0.08);
+          playNote(659.25, 0.2, 0.28, 'sine', 0.1);
+        } else if (type === 'dice') {
+          // Playful randomizer arpeggio
+          playNote(392, 0, 0.07, 'triangle', 0.07);
+          playNote(493.88, 0.06, 0.07, 'triangle', 0.07);
+          playNote(587.33, 0.12, 0.07, 'triangle', 0.07);
+          playNote(783.99, 0.18, 0.18, 'sine', 0.09);
+        } else if (type === 'fanfare') {
+          // Sparkling multi-note celebration fanfare when full answer is revealed!
+          playNote(523.25, 0, 0.11, 'triangle', 0.09);
+          playNote(659.25, 0.09, 0.11, 'triangle', 0.09);
+          playNote(783.99, 0.18, 0.13, 'triangle', 0.1);
+          playNote(1046.5, 0.28, 0.24, 'sine', 0.11);
+          playNote(1318.5, 0.42, 0.34, 'sine', 0.09);
+        } else if (type === 'success') {
+          // Bright celebratory chord
+          playNote(523.25, 0, 0.12, 'triangle', 0.09);
+          playNote(659.25, 0.1, 0.12, 'triangle', 0.09);
+          playNote(783.99, 0.2, 0.14, 'sine', 0.1);
+          playNote(1046.5, 0.32, 0.36, 'sine', 0.11);
+        }
+      } catch (e) {
+        // Ignore audio restrictions silently
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const iconEl = document.getElementById('soundIcon');
+      const labelEl = document.getElementById('soundLabel');
+      if (iconEl) iconEl.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (labelEl) labelEl.textContent = state.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+      if (state.soundEnabled) playChime('pop');
+    }
+
+    /**
+     * Mathematical Calculation Helper
+     */
+    function getMathAnalysis() {
+      const sum = Number(state.sum) || 0;
+      const diff = Number(state.diff) || 0;
+      const combinedTotal = sum + diff;
+      const isValidWhole = combinedTotal % 2 === 0 && sum >= diff && sum > 0;
+      const hexVal = isValidWhole ? combinedTotal / 2 : null;
+      const triVal = isValidWhole ? sum - hexVal : null;
+      return { sum, diff, combinedTotal, hexVal, triVal, isValidWhole };
+    }
+
+    /**
+     * SVG Generators (Exact 1:6 Equilateral Triangle-to-Hexagon Proportions)
+     * Uses unique gradient IDs per SVG instance so hidden containers never break url(#...) fills
+     */
+    let svgUidCounter = 0;
+    function nextSvgUid(prefix) {
+      svgUidCounter += 1;
+      return `${prefix}_${svgUidCounter}`;
+    }
+
+    function renderGreenHexagonSVG(label = '', sizeClass = 'w-20 h-20', extraClass = 'piece-shadow piece-hover') {
+      const gid = nextSvgUid('hexGrad');
+      return `
+        <svg viewBox="0 0 128 128" onclick="playChime('hexTap')" class="${sizeClass} ${extraClass} cursor-pointer" aria-label="초록 육각형">
+          <defs>
+            <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="55%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+          </defs>
+          <polygon points="38,19 90,19 116,64 90,109 38,109 12,64" fill="url(#${gid})" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round" />
+          <g stroke="#dcfce7" stroke-width="1.5" opacity="0.72">
+            <line x1="64" y1="64" x2="38" y2="19" />
+            <line x1="64" y1="64" x2="90" y2="19" />
+            <line x1="64" y1="64" x2="116" y2="64" />
+            <line x1="64" y1="64" x2="90" y2="109" />
+            <line x1="64" y1="64" x2="38" y2="109" />
+            <line x1="64" y1="64" x2="12" y2="64" />
+          </g>
+          ${label ? `<rect x="34" y="48" width="60" height="32" rx="10" fill="#14532d" opacity="0.88" /><text x="64" y="71" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" class="num-font">${label}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    function renderYellowTriangleSVG(label = '', sizeClass = 'w-20 h-20', extraClass = 'piece-shadow piece-hover') {
+      const gid = nextSvgUid('triGrad');
+      return `
+        <svg viewBox="0 0 128 128" onclick="playChime('triTap')" class="${sizeClass} ${extraClass} cursor-pointer" aria-label="노랑 삼각형">
+          <defs>
+            <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="55%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#eab308" />
+            </linearGradient>
+          </defs>
+          <polygon points="64,41.5 90,86.5 38,86.5" fill="url(#${gid})" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round" />
+          <polygon points="64,49.5 82.5,81.5 45.5,81.5" fill="none" stroke="#fef9c3" stroke-width="1.6" opacity="0.85" />
+          ${label ? `<text x="64" y="79" text-anchor="middle" fill="#713f12" font-size="18" font-weight="900" class="num-font">${label}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    function renderNotchedHexagonSVG(label = '', sizeClass = 'w-20 h-20', extraClass = 'piece-shadow piece-hover', filledWithYellow = false, triLabel = '') {
+      const gidHex = nextSvgUid('hexNotchGrad');
+      const gidTri = nextSvgUid('triFillGrad');
+      return `
+        <svg viewBox="0 0 128 128" class="${sizeClass} ${extraClass}" aria-label="삼각형이 빠진 육각형">
+          <defs>
+            <linearGradient id="${gidHex}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="55%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+            <linearGradient id="${gidTri}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="55%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#eab308" />
+            </linearGradient>
+          </defs>
+          <!-- 5/6 Green Hexagon with Top Wedge Missing -->
+          <polygon points="64,64 90,19 116,64 90,109 38,109 12,64 38,19" fill="url(#${gidHex})" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round" />
+          <g stroke="#dcfce7" stroke-width="1.5" opacity="0.72">
+            <line x1="64" y1="64" x2="116" y2="64" />
+            <line x1="64" y1="64" x2="90" y2="109" />
+            <line x1="64" y1="64" x2="38" y2="109" />
+            <line x1="64" y1="64" x2="12" y2="64" />
+          </g>
+          ${
+            filledWithYellow
+              ? `
+                <!-- Filled Yellow Triangle Wedge -->
+                <polygon points="38,19 90,19 64,64" fill="url(#${gidTri})" stroke="#854d0e" stroke-width="3" stroke-linejoin="round" />
+                ${triLabel ? `<text x="64" y="38" text-anchor="middle" fill="#713f12" font-size="14" font-weight="900" class="num-font">${triLabel}</text>` : ''}
+              `
+              : `
+                <!-- Dashed Empty Wedge -->
+                <polygon points="38,19 90,19 64,64" fill="#fef3c7" fill-opacity="0.7" stroke="#b45309" stroke-width="2.2" stroke-dasharray="4 3" stroke-linejoin="round" />
+              `
+          }
+          ${label ? `<rect x="34" y="73" width="60" height="26" rx="8" fill="#14532d" opacity="0.88" /><text x="64" y="92" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" class="num-font">${label}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    function renderStackedSumSVG(hexLabel = '', triLabel = '', sizeClass = 'w-24 h-28') {
+      const gidHex = nextSvgUid('hexStackGrad');
+      const gidTri = nextSvgUid('triStackGrad');
+      return `
+        <svg viewBox="0 0 128 156" class="${sizeClass} piece-shadow piece-hover" aria-label="합친 집 모양">
+          <defs>
+            <linearGradient id="${gidHex}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="55%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+            <linearGradient id="${gidTri}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="55%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#eab308" />
+            </linearGradient>
+          </defs>
+          <!-- Top Equilateral Triangle matching Hexagon's top edge (38..90, height 45) -->
+          <polygon points="64,12 90,57 38,57" fill="url(#${gidTri})" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round" />
+          ${triLabel ? `<text x="64" y="48" text-anchor="middle" fill="#713f12" font-size="16" font-weight="900" class="num-font">${triLabel}</text>` : ''}
+          <!-- Bottom Green Hexagon -->
+          <polygon points="38,57 90,57 116,102 90,147 38,147 12,102" fill="url(#${gidHex})" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round" />
+          <g stroke="#dcfce7" stroke-width="1.5" opacity="0.72">
+            <line x1="64" y1="102" x2="38" y2="57" />
+            <line x1="64" y1="102" x2="90" y2="57" />
+            <line x1="64" y1="102" x2="116" y2="102" />
+            <line x1="64" y1="102" x2="90" y2="147" />
+            <line x1="64" y1="102" x2="38" y2="147" />
+            <line x1="64" y1="102" x2="12" y2="102" />
+          </g>
+          ${hexLabel ? `<rect x="34" y="86" width="60" height="32" rx="10" fill="#14532d" opacity="0.88" /><text x="64" y="109" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" class="num-font">${hexLabel}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    /**
+     * Step 3 Visual Builder:
+     * - Phase 0: Separate pieces (Hexagon + Triangle) + (Notched Hexagon) without top text labels
+     * - Phase 1: Yellow triangle flies into the notched hexagon's empty wedge (with one-shot animation if justTriggered)
+     * - Phase 2: Keeps Phase 1 diagram on top AND displays "초록 육각형 2개 = combinedTotal" right underneath
+     */
+    function renderCombinedPairVisual(justTriggeredFly = false) {
+      const { sum, diff, combinedTotal, hexVal, triVal, isValidWhole } = getMathAnalysis();
+      const revealNums = state.showAnswer && isValidWhole;
+      const hexLabel = revealNums ? `${hexVal}` : '';
+      const triLabel = revealNums ? `${triVal}` : '';
+
+      const isFilled = state.combinePhase >= 1;
+      const flyClass = justTriggeredFly ? 'play-fly' : '';
+
+      const topStageHTML = `
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+          <!-- Left Group: Green Hexagon + Yellow Triangle (flies across in Phase 1+) -->
+          <div class="flex items-center gap-2 sm:gap-3 bg-emerald-50/60 border border-emerald-200 rounded-3xl px-4 py-3 relative z-10">
+            ${renderGreenHexagonSVG(hexLabel, 'w-20 h-20 sm:w-24 sm:h-24')}
+            <span class="num-font text-2xl sm:text-3xl font-black text-slate-400 transition-opacity duration-300 ${isFilled ? 'opacity-25' : 'opacity-100'}">+</span>
+            <div id="step3SourceTriSlot" class="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+              ${
+                !isFilled
+                  ? renderYellowTriangleSVG(triLabel, 'w-20 h-20 sm:w-24 sm:h-24')
+                  : justTriggeredFly
+                    ? `<div id="step3FlyingTri" class="fly-tri-piece">${renderYellowTriangleSVG(triLabel, 'w-20 h-20 sm:w-24 sm:h-24', 'piece-shadow')}</div>`
+                    : `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-amber-300/80 bg-amber-50/40 flex items-center justify-center text-xs font-extrabold text-amber-600/80">쏙 이동!</div>`
+              }
+            </div>
+          </div>
+
+          <span class="num-font text-3xl sm:text-4xl font-black text-slate-500">+</span>
+
+          <!-- Right Group: Notched Hexagon (fills with the yellow triangle in Phase 1+) -->
+          <div id="step3TargetHexSlot" class="flex items-center justify-center bg-amber-50/70 border border-amber-200 rounded-3xl px-4 py-3">
+            <div id="step3TargetHexSvg" class="flex items-center justify-center">
+              ${
+                justTriggeredFly
+                  ? renderNotchedHexagonSVG('', 'w-20 h-20 sm:w-24 sm:h-24', 'piece-shadow', false)
+                  : renderNotchedHexagonSVG('', 'w-20 h-20 sm:w-24 sm:h-24', 'piece-shadow', isFilled, triLabel)
+              }
+            </div>
+          </div>
+        </div>
+      `;
+
+      const bottomTwoHexHTML = state.combinePhase === 2
+        ? `
+          <div class="mt-3 pt-3 border-t-2 border-dashed border-emerald-200 w-full flex flex-col items-center gap-2 animate-pop">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-300 rounded-3xl px-5 py-3 shadow-sm">
+              ${renderGreenHexagonSVG(hexLabel, 'w-20 h-20 sm:w-24 sm:h-24')}
+              <span class="num-font text-2xl sm:text-3xl font-black text-emerald-700">+</span>
+              ${renderGreenHexagonSVG(hexLabel, 'w-20 h-20 sm:w-24 sm:h-24')}
+              <span class="num-font text-2xl sm:text-3xl font-black text-slate-500">=</span>
+              <div class="flex flex-col items-center bg-white border-2 border-emerald-400 rounded-2xl px-4 py-2">
+                <span class="text-xs font-extrabold text-emerald-700">초록 육각형 2개</span>
+                <span class="num-font text-2xl sm:text-3xl font-black text-emerald-800">${combinedTotal}</span>
+              </div>
+            </div>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="w-full flex flex-col items-center">
+          ${topStageHTML}
+          ${bottomTwoHexHTML}
+        </div>
+      `;
+    }
+
+    /**
+     * Central Interactive Stage Renderer (Steps 1·2, 3, and 4)
+     */
+    function renderStage(justTriggeredFly = false) {
+      const { sum, diff, combinedTotal, hexVal, triVal, isValidWhole } = getMathAnalysis();
+      const stageEl = document.getElementById('manipulativeStage');
+      const badgeEl = document.getElementById('stepBadge');
+      const titleEl = document.getElementById('stageTitle');
+      const hint = document.getElementById('stepHintBox');
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+      const nextLabel = document.getElementById('nextStepLabel');
+
+      // Update Stepper Pills
+      document.querySelectorAll('.step-pill').forEach((pill) => {
+        pill.className = 'step-pill flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-white/70 transition-all cursor-pointer';
+      });
+      const activePillId = state.step <= 2 ? 'pill-1' : `pill-${state.step}`;
+      const activePill = document.getElementById(activePillId);
+      if (activePill) {
+        activePill.className = 'step-pill flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 text-white shadow-sm transition-all cursor-pointer';
+      }
+
+      prevBtn.disabled = state.step <= 2;
+
+      if (state.step <= 2) {
+        badgeEl.textContent = '1·2단계 · 합과 차';
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-100 text-emerald-800';
+        titleEl.textContent = '육각형과 삼각형의 합과 차 한눈에 보기';
+        nextLabel.textContent = '다음 단계 (합치기)';
+
+        const revealNums = state.showAnswer && isValidWhole;
+        const hexLabel = revealNums ? `${hexVal}` : '';
+        const triLabel = revealNums ? `${triVal}` : '';
+        const notchedLabel = revealNums ? `${diff}` : '';
+
+        stageEl.innerHTML = `
+          <div class="w-full flex flex-col gap-3 animate-pop">
+            <!-- Row 1: Step 1 (합) -->
+            <div class="w-full bg-emerald-50/70 border border-emerald-200 rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-200/80 text-emerald-950">1단계 · 합</span>
+                <div class="flex flex-col items-center">
+                  ${renderGreenHexagonSVG(hexLabel, 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-green-100 text-green-800">${revealNums ? `육각형 (${hexVal})` : '육각형'}</span>
+                </div>
+                <span class="num-font text-2xl font-black text-slate-400">+</span>
+                <div class="flex flex-col items-center">
+                  ${renderYellowTriangleSVG(triLabel, 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-yellow-100 text-yellow-800">${revealNums ? `삼각형 (${triVal})` : '삼각형'}</span>
+                </div>
+                <span class="num-font text-2xl font-black text-slate-400">=</span>
+                <div class="bg-white border-2 border-emerald-400 rounded-2xl px-3.5 py-1.5 text-center shadow-xs">
+                  <div class="text-[11px] font-extrabold text-emerald-700">합</div>
+                  <div class="num-font text-2xl sm:text-3xl font-black text-emerald-800">${sum}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 bg-white/90 border border-emerald-200 rounded-2xl px-3.5 py-2">
+                <span class="text-slate-300 font-black text-xl hidden sm:inline">→</span>
+                ${renderStackedSumSVG(hexLabel, triLabel, 'w-16 h-20 sm:w-20 sm:h-24')}
+                <div class="flex flex-col">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">합친 모양</span>
+                  <span class="num-font text-2xl sm:text-3xl font-black text-emerald-800 mt-0.5">= ${sum}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Step 2 (차) -->
+            <div class="w-full bg-amber-50/75 border border-amber-200 rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-200/80 text-amber-950">2단계 · 차</span>
+                <div class="flex flex-col items-center">
+                  ${renderGreenHexagonSVG(hexLabel, 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-green-100 text-green-800">${revealNums ? `육각형 (${hexVal})` : '육각형'}</span>
+                </div>
+                <span class="num-font text-2xl font-black text-slate-400">-</span>
+                <div class="flex flex-col items-center">
+                  ${renderYellowTriangleSVG(triLabel, 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-yellow-100 text-yellow-800">${revealNums ? `삼각형 (${triVal})` : '삼각형'}</span>
+                </div>
+                <span class="num-font text-2xl font-black text-slate-400">=</span>
+                <div class="bg-white border-2 border-amber-400 rounded-2xl px-3.5 py-1.5 text-center shadow-xs">
+                  <div class="text-[11px] font-extrabold text-amber-800">차</div>
+                  <div class="num-font text-2xl sm:text-3xl font-black text-amber-900">${diff}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 bg-white/90 border border-amber-200 rounded-2xl px-3.5 py-2">
+                <span class="text-slate-300 font-black text-xl hidden sm:inline">→</span>
+                ${renderNotchedHexagonSVG(notchedLabel, 'w-16 h-16 sm:w-20 sm:h-20')}
+                <div class="flex flex-col">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">빠진 모형</span>
+                  <span class="num-font text-2xl sm:text-3xl font-black text-amber-900 mt-0.5">= ${diff}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        hint.innerHTML = `
+          위쪽 <strong>1단계(합)</strong>에서는 육각형과 삼각형을 합쳐 <span class="font-extrabold text-emerald-700">${sum}</span>이 되고, 아래쪽 <strong>2단계(차)</strong>에서는 육각형에서 삼각형을 빼서 <span class="font-extrabold text-amber-800">${diff}</span>가 돼요!
+        `;
+      } else if (state.step === 3) {
+        badgeEl.textContent = '3단계 · 합치기';
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-amber-100 text-amber-900';
+        titleEl.textContent = '두 조각을 합쳐서 초록 육각형 2개 만들기';
+        nextLabel.textContent = '다음 단계 (나누기)';
+
+        let actionButtonHTML = '';
+        if (state.combinePhase === 0) {
+          actionButtonHTML = `
+            <button
+              type="button"
+              onclick="advanceCombinePhase()"
+              class="min-h-[46px] px-6 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-black text-sm sm:text-base shadow-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <span>🧩</span>
+              <span>두 조각 합쳐보기 (${sum} + ${diff} = ${combinedTotal})</span>
+            </button>
+          `;
+        } else if (state.combinePhase === 1) {
+          actionButtonHTML = `
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onclick="advanceCombinePhase()"
+                class="min-h-[46px] px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-sm sm:text-base shadow-sm flex items-center gap-2 transition cursor-pointer"
+              >
+                <span>✨</span>
+                <span>초록 육각형 2개로 보기</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetCombinePhase()"
+                class="min-h-[46px] px-3.5 py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                ↺ 다시
+              </button>
+            </div>
+          `;
+        } else {
+          actionButtonHTML = `
+            <button
+              type="button"
+              onclick="resetCombinePhase()"
+              class="min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-900 font-extrabold text-sm flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>↺</span>
+              <span>다시 나누어 보기</span>
+            </button>
+          `;
+        }
+
+        stageEl.innerHTML = `
+          <div class="w-full flex flex-col items-center justify-center gap-3 animate-pop">
+            ${renderCombinedPairVisual(justTriggeredFly)}
+            ${actionButtonHTML}
+          </div>
+        `;
+
+        if (state.combinePhase === 0) {
+          hint.innerHTML = `
+            왼쪽 조각(${sum})과 오른쪽 조각(${diff})을 함께 모으면 <span class="font-extrabold text-amber-800">${sum} + ${diff} = ${combinedTotal}</span>이 돼요. 아래 버튼을 눌러 노란 삼각형을 빈자리에 넣어 보세요!
+          `;
+        } else if (state.combinePhase === 1) {
+          hint.innerHTML = `
+            노란 삼각형이 오른쪽 육각형의 파인 빈자리에 쏙 들어갔어요! 이제 <strong>[초록 육각형 2개로 보기]</strong>를 한 번 더 눌러 보세요.
+          `;
+        } else {
+          hint.innerHTML = `
+            파인 자리에 삼각형이 쏙 들어가 <strong>초록 육각형 2개</strong>가 되었고, 합계는 <span class="font-extrabold text-emerald-700">${combinedTotal}</span>이에요!
+          `;
+        }
+      } else {
+        // Step 4: Interactive Question Buttons to Reveal Hexagon & Triangle Values
+        badgeEl.textContent = '4단계 · 나누기·확인';
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-indigo-100 text-indigo-800';
+        titleEl.textContent = '질문 버튼을 눌러 초록 육각형과 노랑 삼각형 구하기';
+        nextLabel.textContent = '처음부터 다시';
+
+        const hexDisplay = isValidWhole ? `${hexVal}` : `${combinedTotal / 2}`;
+        const triDisplay = isValidWhole ? `${triVal}` : `?`;
+        const hexShown = state.step4HexRevealed || state.showAnswer;
+        const triShown = state.step4TriRevealed || state.showAnswer;
+
+        stageEl.innerHTML = `
+          <div class="w-full flex flex-col items-center justify-center gap-3.5 animate-pop">
+            <!-- Top Row: 2 Green Hexagons = combinedTotal & Interactive Question Buttons -->
+            <div class="w-full flex flex-col items-center gap-3 bg-slate-50/90 border border-slate-200 rounded-3xl px-4 py-3.5">
+              <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+                <div class="flex items-center gap-2">
+                  ${renderGreenHexagonSVG('', 'w-14 h-14 sm:w-16 sm:h-16')}
+                  ${renderGreenHexagonSVG('', 'w-14 h-14 sm:w-16 sm:h-16')}
+                  <span class="num-font text-xl sm:text-2xl font-black text-slate-700">= ${combinedTotal}</span>
+                </div>
+
+                <div class="flex flex-col gap-2 items-stretch sm:items-start">
+                  <!-- Button 1: 2개가 combinedTotal! 하나는 얼마? -->
+                  <button
+                    type="button"
+                    onclick="revealStep4Hex()"
+                    class="min-h-[42px] px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 ${
+                      hexShown
+                        ? 'bg-emerald-600 text-white border-2 border-emerald-700'
+                        : 'bg-indigo-600 hover:bg-indigo-700 text-white border-2 border-indigo-700'
+                    }"
+                  >
+                    <span>${hexShown ? '✅' : '👉'}</span>
+                    <span>2개가 ${combinedTotal}! 하나는 얼마?</span>
+                  </button>
+
+                  ${
+                    hexShown
+                      ? `
+                        <!-- Button 2: Appears after Button 1 is clicked, styled in bright yellow -->
+                        <button
+                          type="button"
+                          onclick="revealStep4Tri()"
+                          class="min-h-[42px] px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 text-left animate-pop ${
+                            triShown
+                              ? 'bg-yellow-300 text-yellow-950 border-2 border-yellow-500'
+                              : 'bg-yellow-200 hover:bg-yellow-300 text-yellow-950 border-2 border-yellow-400'
+                          }"
+                        >
+                          <span>${triShown ? '✅' : '👉'}</span>
+                          <span>하나는 ${hexDisplay}! 삼각형 더해서 ${sum}, 삼각형 빼면 ${diff}! 삼각형은 얼마?</span>
+                        </button>
+                      `
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <!-- Bottom Result Cards: Reveal on Button Click -->
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pt-1">
+                <div class="flex flex-col items-center bg-green-50 border-2 ${hexShown ? 'border-green-500 shadow-sm' : 'border-green-200/80'} rounded-2xl px-6 py-2.5 transition-all">
+                  ${renderGreenHexagonSVG(hexShown ? hexDisplay : '?', 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 num-font text-xl sm:text-2xl font-black text-green-800">
+                    ${hexShown ? hexDisplay : '?'}
+                  </span>
+                </div>
+
+                <div class="flex flex-col items-center bg-yellow-50 border-2 ${triShown ? 'border-yellow-500 shadow-sm' : 'border-yellow-200/80'} rounded-2xl px-6 py-2.5 transition-all">
+                  ${renderYellowTriangleSVG(triShown ? triDisplay : '?', 'w-16 h-16 sm:w-20 sm:h-20')}
+                  <span class="mt-1 num-font text-xl sm:text-2xl font-black text-yellow-800">
+                    ${triShown ? triDisplay : '?'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (!isValidWhole) {
+          hint.innerHTML = `
+            <strong>주의:</strong> ${combinedTotal}은 홀수여서 자연수로 반이 딱 나누어지지 않아요. 오른쪽에서 합과 차를 짝수끼리 또는 홀수끼리 맞춰 보세요!
+          `;
+        } else if (!hexShown) {
+          hint.innerHTML = `
+            먼저 <strong>[2개가 ${combinedTotal}! 하나는 얼마?]</strong> 버튼을 눌러 초록 육각형 하나의 값을 알아보세요!
+          `;
+        } else if (!triShown) {
+          hint.innerHTML = `
+            초록 육각형 하나는 <span class="font-extrabold text-green-700">${hexVal}</span>이에요! 이제 두 번째 버튼을 눌러 노랑 삼각형의 값도 구해 보세요.
+          `;
+        } else {
+          hint.innerHTML = `
+            <strong>정답 완성!</strong> 초록 육각형은 <span class="font-extrabold text-green-700">${hexVal}</span>, 노랑 삼각형은 <span class="font-extrabold text-yellow-700">${triVal}</span>이에요!
+          `;
+        }
+      }
+    }
+
+    /**
+     * Update Right Control Panel (Inputs, Presets, Parity Warning, Summary)
+     */
+    function updateRightPanel() {
+      const sumInput = document.getElementById('sumInput');
+      const diffInput = document.getElementById('diffInput');
+      if (document.activeElement !== sumInput) sumInput.value = state.sum;
+      if (document.activeElement !== diffInput) diffInput.value = state.diff;
+
+      // Highlight matching preset button
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const pSum = Number(btn.dataset.sum);
+        const pDiff = Number(btn.dataset.diff);
+        if (pSum === state.sum && pDiff === state.diff) {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition cursor-pointer';
+        } else {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer';
+        }
+      });
+
+      const analysis = getMathAnalysis();
+      const { sum, diff, combinedTotal, hexVal, triVal, isValidWhole } = analysis;
+
+      // Parity & Validity Notice
+      const notice = document.getElementById('parityNotice');
+      if (!isValidWhole) {
+        notice.className = 'rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] font-bold leading-snug border bg-amber-50 border-amber-300 text-amber-900';
+        notice.innerHTML = `
+          💡 <strong>합(${sum}) + 차(${diff}) = ${combinedTotal}</strong> (홀수)예요! 자연수로 똑같이 반으로 나누려면 합과 차를 <strong>둘 다 짝수</strong> 또는 <strong>둘 다 홀수</strong>로 맞춰 보세요.
+        `;
+      } else {
+        const parityText = (sum % 2 === 0 && diff % 2 === 0) ? '짝수 + 짝수' : '홀수 + 홀수';
+        notice.className = 'rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] font-bold leading-snug border bg-emerald-50/80 border-emerald-200 text-emerald-900';
+        notice.innerHTML = `
+          ✅ <strong>${parityText}</strong> 조합이에요! 합(${sum}) + 차(${diff}) = <strong>${combinedTotal}</strong>을 2로 나누면 딱 떨어져요.
+        `;
+      }
+
+      // Summary Values (Answer Reveal or Step 4)
+      const hexSummaryEl = document.getElementById('summaryHexValue');
+      const triSummaryEl = document.getElementById('summaryTriValue');
+      const ansBtn = document.getElementById('answerToggleBtn');
+
+      const revealHexNow = state.showAnswer || (state.step === 4 && state.step4HexRevealed);
+      const revealTriNow = state.showAnswer || (state.step === 4 && state.step4TriRevealed);
+      if (!isValidWhole) {
+        hexSummaryEl.textContent = '-';
+        triSummaryEl.textContent = '-';
+      } else {
+        hexSummaryEl.textContent = revealHexNow ? `${hexVal}` : '?';
+        triSummaryEl.textContent = revealTriNow ? `${triVal}` : '?';
+      }
+
+      if (state.showAnswer) {
+        ansBtn.textContent = '정답 숨기기';
+        ansBtn.className = 'min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer';
+      } else {
+        ansBtn.textContent = '정답 보기';
+        ansBtn.className = 'min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer';
+      }
+
+      // Live Verification Box
+      const checkBox = document.getElementById('checkBox');
+      if (!isValidWhole) {
+        checkBox.className = 'rounded-2xl bg-rose-50/80 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm text-rose-800 font-bold';
+        checkBox.textContent = `확인: ${sum} + ${diff} = ${combinedTotal} (2로 나누면 ${combinedTotal / 2})`;
+      } else if (revealHexNow && revealTriNow) {
+        checkBox.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-900 font-bold';
+        checkBox.innerHTML = `검산 완료! <span class="num-font">${hexVal} + ${triVal} = ${sum}</span>, <span class="num-font">${hexVal} - ${triVal} = ${diff}</span>`;
+      } else {
+        checkBox.className = 'rounded-2xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-600 font-semibold';
+        checkBox.textContent = '단계별로 진행하거나 [정답 보기]를 눌러 육각형과 삼각형의 값을 확인해 보세요.';
+      }
+    }
+
+    /**
+     * Step & Interaction Handlers
+     */
+    function goToStep(stepNum) {
+      state.step = stepNum === 2 ? 1 : stepNum;
+      if (state.step === 3) {
+        state.combinePhase = 0;
+      } else if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('step');
+      renderAll();
+    }
+
+    function revealStep4Hex() {
+      state.step4HexRevealed = true;
+      playChime('combine');
+      renderAll();
+    }
+
+    function revealStep4Tri() {
+      state.step4HexRevealed = true;
+      state.step4TriRevealed = true;
+      playChime('fanfare');
+      renderAll();
+    }
+
+    function nextStep() {
+      if (state.step <= 2) {
+        state.showAnalogy = false;
+        goToStep(3);
+      } else if (state.step === 3) {
+        state.showAnalogy = false;
+        goToStep(4);
+      } else {
+        state.showAnalogy = true;
+        goToStep(1);
+      }
+    }
+
+    function prevStep() {
+      if (state.step === 4) {
+        goToStep(3);
+      } else if (state.step === 3) {
+        state.showAnalogy = true;
+        goToStep(1);
+      }
+    }
+
+    function advanceCombinePhase() {
+      if (state.combinePhase === 0) {
+        state.combinePhase = 1;
+        playChime('flySnap');
+        renderStage(true);
+
+        // Measure exact SVG center-to-wedge pixel coordinates so the triangle lands dead-center inside the notched wedge
+        requestAnimationFrame(() => {
+          const srcSlot = document.getElementById('step3SourceTriSlot');
+          const tgtSvg = document.getElementById('step3TargetHexSvg');
+          const flyEl = document.getElementById('step3FlyingTri');
+          if (srcSlot && tgtSvg && flyEl) {
+            const srcRect = srcSlot.getBoundingClientRect();
+            const tgtRect = tgtSvg.getBoundingClientRect();
+
+            // Source triangle centroid in viewBox(128x128) is (64, 64) -> exact center of srcRect
+            const srcCenterX = srcRect.left + srcRect.width / 2;
+            const srcCenterY = srcRect.top + srcRect.height / 2;
+
+            // Target wedge centroid in viewBox(128x128): vertices (38,19), (90,19), (64,64) -> centroid is (64, 34) => y = 34/128 = 0.265625
+            const tgtWedgeCenterX = tgtRect.left + tgtRect.width / 2;
+            const tgtWedgeCenterY = tgtRect.top + tgtRect.height * (34 / 128);
+
+            const dx = tgtWedgeCenterX - srcCenterX;
+            const dy = tgtWedgeCenterY - srcCenterY;
+            flyEl.style.setProperty('--fly-dx', `${dx}px`);
+            flyEl.style.setProperty('--fly-dy', `${dy}px`);
+            flyEl.classList.add('play-fly');
+
+            // Once animation finishes, lock cleanly into the filled notched hexagon SVG
+            setTimeout(() => {
+              if (state.step === 3 && state.combinePhase === 1) {
+                renderStage(false);
+              }
+            }, 1280);
+          }
+        });
+      } else if (state.combinePhase === 1) {
+        state.combinePhase = 2;
+        playChime('success');
+        renderStage(false);
+      }
+    }
+
+    function resetCombinePhase() {
+      state.combinePhase = 0;
+      playChime('pop');
+      renderStage(false);
+    }
+
+    function toggleAnswerReveal() {
+      state.showAnswer = !state.showAnswer;
+      playChime(state.showAnswer ? 'fanfare' : 'pop');
+      renderAll();
+    }
+
+    function setProblem(newSum, newDiff) {
+      state.sum = Math.max(1, Math.min(99, Number(newSum) || 20));
+      state.diff = Math.max(0, Math.min(98, Number(newDiff) || 0));
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('preset');
+      renderAll();
+    }
+
+    function adjustValue(field, delta) {
+      if (field === 'sum') {
+        state.sum = Math.max(1, Math.min(99, state.sum + delta));
+      } else if (field === 'diff') {
+        state.diff = Math.max(0, Math.min(98, state.diff + delta));
+      }
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime(delta > 0 ? 'numUp' : 'numDown');
+      renderAll();
+    }
+
+    function setProblem(newSum, newDiff) {
+      state.sum = Math.max(1, Math.min(99, Number(newSum) || 20));
+      state.diff = Math.max(0, Math.min(98, Number(newDiff) || 0));
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('pop');
+      renderAll();
+    }
+
+    function adjustValue(field, delta) {
+      if (field === 'sum') {
+        state.sum = Math.max(1, Math.min(99, state.sum + delta));
+      } else if (field === 'diff') {
+        state.diff = Math.max(0, Math.min(98, state.diff + delta));
+      }
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('pop');
+      renderAll();
+    }
+
+    function onCustomInputChange() {
+      const sumVal = parseInt(document.getElementById('sumInput').value, 10);
+      const diffVal = parseInt(document.getElementById('diffInput').value, 10);
+      state.sum = Number.isNaN(sumVal) ? 20 : Math.max(1, Math.min(99, sumVal));
+      state.diff = Number.isNaN(diffVal) ? 0 : Math.max(0, Math.min(98, diffVal));
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('pop');
+      renderAll();
+    }
+
+    function generateRandomProblem() {
+      const wantEven = Math.random() < 0.5;
+      const baseParity = wantEven ? 0 : 1;
+      const sumVal = (Math.floor(Math.random() * 8) + 4) * 2 + baseParity;
+      const maxDiff = sumVal - 2;
+      let diffVal = (Math.floor(Math.random() * Math.max(1, Math.floor(maxDiff / 2))) + 1) * 2 + baseParity;
+      if (diffVal >= sumVal) diffVal = Math.max(baseParity, sumVal - 2);
+
+      state.sum = sumVal;
+      state.diff = diffVal;
+      if (state.step === 3) state.combinePhase = 0;
+      if (state.step === 4) {
+        state.step4HexRevealed = false;
+        state.step4TriRevealed = false;
+      }
+      playChime('dice');
+      renderAll();
+    }
+
+    function resetAll() {
+      state.sum = 20;
+      state.diff = 10;
+      state.step = 1;
+      state.combinePhase = 0;
+      state.step4HexRevealed = false;
+      state.step4TriRevealed = false;
+      state.splitDone = false;
+      state.showAnswer = false;
+      state.showAnalogy = true;
+      state.card1Added = false;
+      state.card2Subbed = false;
+      state.card3Combined = false;
+      playChime('pop');
+      renderAll();
+    }
+
+    function toggleAnalogyBanner() {
+      state.showAnalogy = !state.showAnalogy;
+      playChime('pop');
+      updateAnalogyBanner();
+    }
+
+    /**
+     * Interactive Click Handlers for Rice Bowl Cards 1 & 2
+     */
+    function triggerCard1Action() {
+      state.card1Added = !state.card1Added;
+      playChime(state.card1Added ? 'spoonAdd' : 'pop');
+      updateAnalogyBanner(state.card1Added ? 'add' : null);
+    }
+
+    function triggerCard2Action() {
+      state.card2Subbed = !state.card2Subbed;
+      playChime(state.card2Subbed ? 'spoonSub' : 'pop');
+      updateAnalogyBanner(state.card2Subbed ? 'sub' : null);
+    }
+
+    function triggerCard3Action() {
+      state.card3Combined = !state.card3Combined;
+      playChime(state.card3Combined ? 'combine' : 'pop');
+      updateAnalogyBanner();
+    }
+
+    function updateAnalogyBanner(justTriggered = null) {
+      const box = document.getElementById('riceBowlAnalogyBox');
+      const btn = document.getElementById('analogyToggleBtn');
+      const textEl = document.getElementById('riceAnalogyText');
+      const gridEl = document.getElementById('riceBowlStoryGrid');
+      const refEl = document.getElementById('step12CompactRef');
+
+      if (!box || !btn || !textEl || !gridEl) return;
+
+      const { sum, diff, combinedTotal, hexVal, triVal, isValidWhole } = getMathAnalysis();
+
+      if (state.showAnalogy) {
+        box.classList.remove('hidden');
+        btn.className = 'inline-flex items-center gap-1 bg-orange-500 text-white border border-orange-600 px-2.5 py-1 rounded-full transition cursor-pointer';
+      } else {
+        box.classList.add('hidden');
+        btn.className = 'inline-flex items-center gap-1 bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-900 px-2.5 py-1 rounded-full transition cursor-pointer';
+      }
+
+      if (refEl) {
+        if (state.step >= 3 && !state.showAnalogy) {
+          const revealNums = (state.showAnswer || state.step === 4) && isValidWhole;
+          const insideHex = revealNums ? `${hexVal}` : '';
+          const insideTri = revealNums ? `${triVal}` : '';
+          const insideNotched = revealNums ? `${hexVal}-${triVal}` : '';
+
+          refEl.classList.remove('hidden');
+          refEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2 bg-emerald-50/75 border border-emerald-200 rounded-2xl px-3 py-1.5">
+              <span class="text-[11px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">1단계 · 합</span>
+              <div class="flex items-center gap-1.5">
+                ${renderGreenHexagonSVG(insideHex, 'w-9 h-9', 'pointer-events-none')}
+                <span class="num-font text-base font-black text-slate-400">+</span>
+                ${renderYellowTriangleSVG(insideTri, 'w-9 h-9', 'pointer-events-none')}
+                <span class="num-font text-base font-black text-slate-400">=</span>
+                <span class="num-font text-lg font-black text-emerald-800 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-xl">${sum}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl px-3 py-1.5">
+              <span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">2단계 · 차</span>
+              <div class="flex items-center gap-1.5">
+                ${renderGreenHexagonSVG(insideHex, 'w-9 h-9', 'pointer-events-none')}
+                <span class="num-font text-base font-black text-slate-400">-</span>
+                ${renderYellowTriangleSVG(insideTri, 'w-9 h-9', 'pointer-events-none')}
+                <span class="num-font text-base font-black text-slate-400">=</span>
+                ${renderNotchedHexagonSVG(insideNotched, 'w-9 h-9', 'pointer-events-none')}
+                <span class="num-font text-lg font-black text-amber-900 bg-white border border-amber-200 px-2.5 py-0.5 rounded-xl">${diff}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          refEl.classList.add('hidden');
+        }
+      }
+
+      if (state.step === 1) {
+        textEl.innerHTML = `밥공기에 한 숟가락을 <span class="text-emerald-700 font-black">얹으면 ${sum}</span>이에요. (카드를 눌러 보세요!)`;
+      } else if (state.step === 2) {
+        textEl.innerHTML = `밥공기에서 한 숟가락을 <span class="text-amber-800 font-black">덜어내면 ${diff}</span>이에요. (카드를 눌러 보세요!)`;
+      } else if (state.step === 3) {
+        textEl.innerHTML = `얹은 것(${sum})과 뺀 것(${diff})을 합치면 <span class="text-green-800 font-black">밥공기 두 그릇(${combinedTotal})</span>이 돼요!`;
+      } else {
+        if (isValidWhole) {
+          textEl.innerHTML = `두 그릇(${combinedTotal})을 반으로 나누면 <span class="text-green-700 font-black">한 공기 ${hexVal}</span>, <span class="text-yellow-800 font-black">한 숟가락 ${triVal}</span>!`;
+        } else {
+          textEl.innerHTML = `더한 값(${sum})과 뺀 값(${diff})을 합치면 <span class="font-black">${combinedTotal}</span>이 돼요.`;
+        }
+      }
+
+      const halfLabel = isValidWhole ? `${hexVal}` : `${combinedTotal / 2}`;
+      const spoonLabel = isValidWhole ? `${triVal}` : `?`;
+
+      const cardHighlight = (steps) =>
+        steps.includes(state.step)
+          ? 'bg-white border-2 border-orange-400 shadow-sm scale-[1.01]'
+          : 'bg-white/75 border border-orange-200/80';
+
+      // Card 1 states:
+      // 1) Spoon with rice moves close to the bowl and pauses briefly (0% ~ 44%)
+      // 2) Spoon tilts over the bowl while rice is STILL on the spoon & bowl STILL has the hollow (44% ~ 68%)
+      // 3) Empty spoon lifts up as the bowl's rice rises into a generous heap (68% ~ 100%)
+      const isPlayingAdd = justTriggered === 'add';
+      const c1BowlBaseWithNotchStyle = isPlayingAdd
+        ? ''
+        : state.card1Added
+          ? 'opacity: 0; transform: scaleY(0.8);'
+          : 'opacity: 1; transform: scaleY(1);';
+      const c1BowlHeapedStyle = isPlayingAdd
+        ? ''
+        : state.card1Added
+          ? 'opacity: 1; transform: scaleY(1);'
+          : 'opacity: 0; transform: scaleY(0.6);';
+      const c1SpoonRiceStyle = isPlayingAdd
+        ? ''
+        : state.card1Added
+          ? 'opacity: 0; transform: scale(0.2);'
+          : 'opacity: 1; transform: scale(1);';
+      const c1SpoonStateClass = state.card1Added ? 'added' : '';
+      const c1AnimClass = isPlayingAdd ? 'play-add' : '';
+
+      // Card 2 states: Before click = empty spoon resting at the top of heaped rice; After click = spoon lifts out carrying a big round scoop of rice, leaving a carved hollow
+      const c2BowlHeapedStyle = state.card2Subbed
+        ? 'opacity: 0; transform: scaleY(0.65); transition-delay: 0.32s;'
+        : 'opacity: 1; transform: scaleY(1);';
+      const c2BowlBaseWithNotchStyle = state.card2Subbed
+        ? 'opacity: 1; transform: scaleY(1); transition-delay: 0.35s;'
+        : 'opacity: 0; transform: scaleY(0.8);';
+      const c2SpoonRiceStyle = state.card2Subbed
+        ? 'opacity: 1; transform: scale(1); transition-delay: 0.25s;'
+        : 'opacity: 0; transform: scale(0.2);';
+      const c2SpoonStateClass = state.card2Subbed ? 'scooped' : '';
+      const c2SpoonAnimClass = justTriggered === 'sub' ? 'play-sub' : '';
+
+      gridEl.innerHTML = `
+        <!-- Card 1: Click to pour a big spoonful onto the generous rice bowl -> becomes extra-heaped -->
+        <button
+          type="button"
+          onclick="triggerCard1Action()"
+          class="rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition-all cursor-pointer hover:border-emerald-400 active:scale-95 ${cardHighlight([1])}"
+        >
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+              ① 한 숟가락 얹기 (+)
+            </span>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+              ${state.card1Added ? '↺' : '👆'}
+            </span>
+          </div>
+
+          <svg viewBox="0 0 120 76" class="w-28 h-16 my-1 overflow-visible">
+            <!-- Base Bowl -->
+            <path d="M 16 44 C 16 66, 68 66, 68 44 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round" />
+
+            <!-- Before State: Generous Rice Bowl with a Big Scoop-Sized Hollow on Top -->
+            <path class="rice-layer c1-bowl-hollow ${c1AnimClass}" style="${c1BowlBaseWithNotchStyle}" d="M 18 43 Q 22 25 32 25 Q 42 36 52 25 Q 62 25 66 43 Z" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round" />
+
+            <!-- After State: Extra-Tall Heaped Rice Mound -->
+            <path class="rice-layer c1-bowl-heaped ${c1AnimClass}" style="${c1BowlHeapedStyle}" d="M 18 43 Q 24 10 42 10 Q 60 10 66 43 Z" fill="#ffffff" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Spoon Group -->
+            <g class="spoon-group ${c1SpoonStateClass} ${c1AnimClass}">
+              <line x1="80" y1="22" x2="100" y2="29" stroke="#92400e" stroke-width="3.2" stroke-linecap="round" />
+              <ellipse cx="70" cy="19" rx="13" ry="7" transform="rotate(-18 70 19)" fill="#fde047" stroke="#a16207" stroke-width="1.8" />
+              <!-- Big Heaped Rice Scoop on Spoon -->
+              <path class="rice-layer c1-spoon-rice ${c1AnimClass}" style="${c1SpoonRiceStyle}" d="M 58 19 Q 69 2 81 17 Z" fill="#ffffff" stroke="#eab308" stroke-width="1.8" />
+            </g>
+          </svg>
+
+          <div class="text-xs font-extrabold text-slate-800">
+            공기 + 숟가락 = <span class="num-font text-base font-black text-emerald-700">${sum}</span>
+          </div>
+        </button>
+
+        <!-- Card 2: Click to scoop out a big round chunk -> spoon starts on the heaped rice, scoops up with a round mound of rice, leaving a carved hollow -->
+        <button
+          type="button"
+          onclick="triggerCard2Action()"
+          class="rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition-all cursor-pointer hover:border-amber-400 active:scale-95 ${cardHighlight([2])}"
+        >
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+              ② 한 숟가락 빼기 (-)
+            </span>
+            <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+              ${state.card2Subbed ? '↺' : '👆'}
+            </span>
+          </div>
+
+          <svg viewBox="0 0 120 76" class="w-28 h-16 my-1 overflow-visible">
+            <!-- Base Bowl -->
+            <path d="M 16 44 C 16 66, 68 66, 68 44 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round" />
+
+            <!-- Before State: Generous Heaped Rice Mound -->
+            <path class="rice-layer" style="${c2BowlHeapedStyle}" d="M 18 43 Q 24 12 42 12 Q 60 12 66 43 Z" fill="#ffffff" stroke="#fed7aa" stroke-width="1.8" stroke-linejoin="round" />
+
+            <!-- After State: Carved Hollow in the Rice Bowl -->
+            <path class="rice-layer" style="${c2BowlBaseWithNotchStyle}" d="M 18 43 Q 22 22 31 22 C 37 36, 47 36, 53 22 Q 62 22 66 43 Z" fill="#ffffff" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round" />
+
+            <!-- Spoon Group (Starts right on top of the heaped rice, then scoops upward & outward carrying the round mound) -->
+            <g class="spoon-group-sub ${c2SpoonStateClass} ${c2SpoonAnimClass}">
+              <line x1="80" y1="22" x2="100" y2="29" stroke="#92400e" stroke-width="3.2" stroke-linecap="round" />
+              <ellipse cx="70" cy="19" rx="13" ry="7" transform="rotate(-18 70 19)" fill="#fde047" stroke="#a16207" stroke-width="1.8" />
+              <!-- Big Round Rice Mound Scooped onto Spoon -->
+              <path class="rice-layer" style="${c2SpoonRiceStyle}" d="M 57 19 C 58 2, 80 2, 82 17 Z" fill="#ffffff" stroke="#eab308" stroke-width="1.8" />
+            </g>
+          </svg>
+
+          <div class="text-xs font-extrabold text-slate-800">
+            공기 - 숟가락 = <span class="num-font text-base font-black text-amber-800">${diff}</span>
+          </div>
+        </button>
+
+        <!-- Card 3: Before click = [Extra-heaped bowl "한 숟가락 추가"] + [Hollowed bowl "한 숟가락 뺌"]; After click = Two equal full bowls -->
+        <button
+          type="button"
+          onclick="triggerCard3Action()"
+          class="rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition-all cursor-pointer hover:border-sky-400 active:scale-95 ${cardHighlight([3])}"
+        >
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">
+              ③ 둘이 합치면 두 공기
+            </span>
+            <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full">
+              ${state.card3Combined ? '↺' : '👆'}
+            </span>
+          </div>
+
+          ${
+            !state.card3Combined
+              ? `
+                <svg viewBox="0 0 144 82" class="w-32 h-16 my-1 overflow-visible">
+                  <!-- Left Bowl: Extra-heaped ("한 숟가락 추가") -->
+                  <text x="34" y="10" text-anchor="middle" font-size="8.5" font-weight="900" fill="#15803d">한 숟가락 추가</text>
+                  <path d="M 11 49 C 11 70, 57 70, 57 49 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2" stroke-linejoin="round" />
+                  <!-- Base rice -->
+                  <path d="M 14 48 Q 20 27 34 27 Q 48 27 54 48 Z" fill="#ffffff" stroke="#16a34a" stroke-width="1.6" />
+                  <!-- Extra added mound on top -->
+                  <path d="M 22 29 Q 34 14 46 29 Q 34 35 22 29 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" />
+
+                  <text x="72" y="54" text-anchor="middle" font-size="14" font-weight="900" fill="#475569">+</text>
+
+                  <!-- Right Bowl: Hollowed ("한 숟가락 뺌") -->
+                  <text x="110" y="10" text-anchor="middle" font-size="8.5" font-weight="900" fill="#b45309">한 숟가락 뺌</text>
+                  <path d="M 87 49 C 87 70, 133 70, 133 49 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M 90 48 Q 94 28 102 28 C 107 40, 113 40, 118 28 Q 126 28 130 48 Z" fill="#ffffff" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              `
+              : `
+                <svg viewBox="0 0 124 70" class="w-28 h-16 my-1 overflow-visible animate-pop">
+                  <!-- Bowl 1 -->
+                  <path d="M 10 38 C 10 59, 56 59, 56 38 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M 13 37 Q 19 16 33 16 Q 47 16 53 37 Z" fill="#ffffff" stroke="#fed7aa" stroke-width="1.6" />
+                  <!-- Bowl 2 -->
+                  <path d="M 68 38 C 68 59, 114 59, 114 38 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M 71 37 Q 77 16 91 16 Q 105 16 111 37 Z" fill="#ffffff" stroke="#fed7aa" stroke-width="1.6" />
+                </svg>
+              `
+          }
+
+          <div class="text-xs font-extrabold text-slate-800">
+            ${sum} + ${diff} = <span class="num-font text-base font-black text-sky-700">두 공기 ${combinedTotal}</span>
+          </div>
+        </button>
+
+        <!-- Card 4: Divided by 2 = One Generous Bowl & Big Spoonful -->
+        <div class="rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition-all ${cardHighlight([4])}">
+          <span class="text-[11px] font-black text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-full">
+            ④ 반으로 나누기 (÷2)
+          </span>
+          <svg viewBox="0 0 124 70" class="w-28 h-16 my-1 overflow-visible">
+            <!-- Green Single Bowl with Generous Rice -->
+            <path d="M 12 38 C 12 60, 64 60, 64 38 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M 15 37 Q 22 14 38 14 Q 54 14 61 37 Z" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.6" />
+            <!-- Yellow Big Spoonful -->
+            <ellipse cx="90" cy="38" rx="13" ry="7" transform="rotate(-18 90 38)" fill="#facc15" stroke="#a16207" stroke-width="1.8" />
+            <path d="M 78 38 Q 89 21 101 36 Z" fill="#ffffff" stroke="#eab308" stroke-width="1.6" />
+            <line x1="102" y1="42" x2="116" y2="48" stroke="#a16207" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <div class="text-xs font-extrabold text-slate-800">
+            한 공기 <span class="num-font text-base font-black text-green-700">${halfLabel}</span> · 숟가락 <span class="num-font text-base font-black text-yellow-700">${spoonLabel}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderStage();
+      updateAnalogyBanner();
+      updateRightPanel();
+    }
+
+    /**
+     * Generate crisp 180x180 Apple Touch Icon (Green Hexagon with Yellow Top Triangle Wedge)
+     * so iPad Safari "Add to Home Screen" displays the exact manipulative icon.
+     */
+    function generateAppleTouchIcon() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Warm cream background matching the card design
+        ctx.fillStyle = '#fffdf5';
+        ctx.fillRect(0, 0, size, size);
+
+        // Hexagon geometry centered at (90, 90) with radius 64
+        const cx = 90;
+        const cy = 90;
+        const r = 64;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const deg = -120 + i * 60;
+          const rad = (deg * Math.PI) / 180;
+          pts.push({ x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) });
+        }
+
+        // Fill 5 green triangles (indices 1..5)
+        const hexGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        hexGrad.addColorStop(0, '#4ade80');
+        hexGrad.addColorStop(0.55, '#22c55e');
+        hexGrad.addColorStop(1, '#15803d');
+
+        for (let i = 1; i < 6; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % 6];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.closePath();
+          ctx.fillStyle = hexGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#dcfce7';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Fill top wedge (between pts[0] and pts[1]) with bright yellow
+        const triGrad = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[1].x, cy);
+        triGrad.addColorStop(0, '#fef08a');
+        triGrad.addColorStop(0.55, '#facc15');
+        triGrad.addColorStop(1, '#eab308');
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.closePath();
+        ctx.fillStyle = triGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 3.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Outer dark-green hexagon border
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 6; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 4.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const touchLink = document.getElementById('appleTouchIcon');
+        const favLink = document.getElementById('faviconIcon');
+        if (touchLink) touchLink.href = dataUrl;
+        if (favLink) favLink.href = dataUrl;
+      } catch (e) {
+        // Ignore canvas export errors silently
+      }
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      generateAppleTouchIcon();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
